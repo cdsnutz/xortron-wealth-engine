@@ -1,0 +1,113 @@
+{
+  "auth": "oauth",
+  "tools": {
+    "functions": [
+      {
+        "name": "analyze_vector",
+        "title": "Analyze wealth vector",
+        "description": "Scores a candidate wealth vector on probability and net expected value and returns the engine's quantitative read. Call before committing capital to a thesis.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "Name of the profit vector. Required."
+            },
+            "category": {
+              "type": "string",
+              "enum": ["arbitrage", "lead_gen", "micro_saas", "api_exploitation"],
+              "description": "Vector class. Defaults to arbitrage."
+            },
+            "thesis": {
+              "type": "string",
+              "description": "The asymmetry being exploited."
+            },
+            "capital_required": {
+              "type": "number",
+              "description": "Upfront capital in USD, 0 to 100000000."
+            },
+            "monthly_upside": {
+              "type": "number",
+              "description": "Monthly gross upside in USD, 0 to 100000000."
+            },
+            "monthly_cost": {
+              "type": "number",
+              "description": "Monthly operating cost in USD, 0 to 100000000."
+            }
+          },
+          "required": ["title"]
+        },
+        "handler": "analyzeWealthVector",
+        "annotations": {
+          "read_only_hint": true,
+          "destructive_hint": false,
+          "idempotent_hint": true
+        }
+      },
+      {
+        "name": "discover_vectors",
+        "title": "Discover profit vectors",
+        "description": "Scans a named market for asymmetries and returns up to three candidate vectors with probability, upside, cost and first move. Read-only: saves nothing.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "market": {
+              "type": "string",
+              "description": "Market or niche to scan, e.g. 'AI-SaaS tools for dental clinics'. Required."
+            },
+            "budget": {
+              "type": "number",
+              "description": "Capital budget in USD. Defaults to 5000, capped at 10000000."
+            }
+          },
+          "required": ["market"]
+        },
+        "handler": "discoverAsymmetry",
+        "annotations": {
+          "read_only_hint": true,
+          "destructive_hint": false,
+          "idempotent_hint": false
+        }
+      },
+      {
+        "name": "run_asymmetry_sweep",
+        "title": "Run asymmetry sweep",
+        "description": "Runs the full discovery sweep and writes new candidates into the vector registry, skipping titles already present. Same job as the 6am scheduled sweep. Admin only.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "market": {
+              "type": "string",
+              "description": "Optional market override. Defaults to a cross-market sweep of crypto funding spreads, prediction-market mispricing, micro-SaaS gaps and API arbitrage."
+            },
+            "budget": {
+              "type": "number",
+              "description": "Capital budget in USD. Defaults to 5000, capped at 10000000."
+            }
+          }
+        },
+        "handler": "runMorningSweep",
+        "annotations": {
+          "read_only_hint": false,
+          "destructive_hint": false,
+          "idempotent_hint": true
+        }
+      },
+      {
+        "name": "push_manifest",
+        "title": "Push P&L manifest",
+        "description": "Recomputes net P&L per vector from the ledger and writes one manifest row per vector for the Wealth Dashboard, including the last hour's delta. Admin only.",
+        "input_schema": {
+          "type": "object",
+          "properties": {}
+        },
+        "handler": "pushWealthManifest",
+        "annotations": {
+          "read_only_hint": false,
+          "destructive_hint": false,
+          "idempotent_hint": true
+        }
+      }
+    ]
+  }
+}
