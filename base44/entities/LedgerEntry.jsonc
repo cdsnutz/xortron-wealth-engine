@@ -1,0 +1,74 @@
+{
+  "name": "LedgerEntry",
+  "type": "object",
+  "properties": {
+    "vector_id": {
+      "type": "string"
+    },
+    "vector_title": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "revenue_in",
+        "capital_out",
+        "loss"
+      ],
+      "default": "revenue_in"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Always a positive number; kind determines direction"
+    },
+    "memo": {
+      "type": "string"
+    },
+    "occurred": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "kind",
+    "amount"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

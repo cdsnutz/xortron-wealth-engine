@@ -1,0 +1,101 @@
+{
+  "name": "Deployment",
+  "type": "object",
+  "properties": {
+    "vector_id": {
+      "type": "string",
+      "description": "Wealth vector this deployment executes"
+    },
+    "vector_title": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string",
+      "description": "Asset name, e.g. funding-arb-executor"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "bot",
+        "scraper",
+        "api_bridge",
+        "saas_worker",
+        "manual"
+      ],
+      "default": "bot"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "queued",
+        "live",
+        "paused",
+        "killed"
+      ],
+      "default": "queued"
+    },
+    "capital_deployed": {
+      "type": "number"
+    },
+    "stop_loss": {
+      "type": "number",
+      "description": "Capital at which the asset self-terminates"
+    },
+    "pivot_point": {
+      "type": "string",
+      "description": "Condition that forces a strategy pivot"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "run_count": {
+      "type": "number"
+    },
+    "last_run": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "name",
+    "vector_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

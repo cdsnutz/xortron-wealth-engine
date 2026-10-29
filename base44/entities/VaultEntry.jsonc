@@ -1,0 +1,84 @@
+{
+  "name": "VaultEntry",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "description": "Human handle for the credential or asset"
+    },
+    "provider": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "api_key",
+        "wallet",
+        "dataset",
+        "contract"
+      ],
+      "default": "api_key"
+    },
+    "identifier": {
+      "type": "string",
+      "description": "Wallet address, key prefix, or reference handle \u2014 never the raw secret"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "rotating",
+        "revoked"
+      ],
+      "default": "active"
+    },
+    "last_rotated": {
+      "type": "string",
+      "format": "date"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "label"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

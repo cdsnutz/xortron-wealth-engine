@@ -1,0 +1,118 @@
+{
+  "name": "WealthVector",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Name of the profit vector"
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "arbitrage",
+        "lead_gen",
+        "micro_saas",
+        "api_exploitation"
+      ],
+      "default": "arbitrage"
+    },
+    "thesis": {
+      "type": "string",
+      "description": "The asymmetry being exploited"
+    },
+    "stage": {
+      "type": "string",
+      "enum": [
+        "discovery",
+        "analysis",
+        "execution",
+        "scaling",
+        "killed"
+      ],
+      "default": "discovery"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "go",
+        "no_go"
+      ],
+      "default": "pending"
+    },
+    "probability": {
+      "type": "number",
+      "description": "Probability of success, 0-100"
+    },
+    "capital_required": {
+      "type": "number"
+    },
+    "monthly_upside": {
+      "type": "number"
+    },
+    "monthly_cost": {
+      "type": "number"
+    },
+    "pressure_point": {
+      "type": "string",
+      "description": "The single constraint to attack"
+    },
+    "kill_criteria": {
+      "type": "string",
+      "description": "Automatic stop condition"
+    },
+    "first_move": {
+      "type": "string"
+    },
+    "xortron_read": {
+      "type": "string",
+      "description": "Latest quantitative read from the engine"
+    },
+    "last_analyzed": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "title",
+    "category"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
