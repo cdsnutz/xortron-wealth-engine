@@ -10,6 +10,15 @@ import ProtectedRoute from '@/components/ProtectedRoute';
 import Shell from '@/components/Shell';
 // Add page imports here
 import CommandCenter from '@/pages/CommandCenter';
+import Vectors from '@/pages/Vectors';
+import VectorDetail from '@/pages/VectorDetail';
+import Deployments from '@/pages/Deployments';
+import Ledger from '@/pages/Ledger';
+import Vault from '@/pages/Vault';
+import Login from '@/pages/Login';
+import Register from '@/pages/Register';
+import ForgotPassword from '@/pages/ForgotPassword';
+import ResetPassword from '@/pages/ResetPassword';
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -37,9 +46,18 @@ const AuthenticatedApp = () => {
   // Render the main app
   return (
     <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route element={<ProtectedRoute unauthenticatedElement={<Navigate to="/login" replace />} />}>
         <Route element={<Shell />}>
           <Route path="/" element={<CommandCenter />} />
+          <Route path="/vectors" element={<Vectors />} />
+          <Route path="/vectors/:id" element={<VectorDetail />} />
+          <Route path="/deployments" element={<Deployments />} />
+          <Route path="/ledger" element={<Ledger />} />
+          <Route path="/vault" element={<Vault />} />
         </Route>
       </Route>
       <Route path="*" element={<PageNotFound />} />

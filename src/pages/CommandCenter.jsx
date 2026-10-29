@@ -1,59 +1,84 @@
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, Flame, ShieldAlert } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 import Stat from "@/components/ui-kit/Stat";
 import VectorQueue from "@/components/command/VectorQueue";
 import CapitalFlow from "@/components/command/CapitalFlow";
 import { money, pct } from "@/lib/format";
 
-// PREVIEW DATA — replaced by live records in the next milestone.
-const PREVIEW_FLOW = [
-  { week: "W01", net: 41200 },
-  { week: "W02", net: 47800 },
-  { week: "W03", net: 43900 },
-  { week: "W04", net: 60400 },
-  { week: "W05", net: 58900 },
-  { week: "W06", net: 72600 },
-  { week: "W07", net: 69800 },
-  { week: "W08", net: 88100 },
-  { week: "W09", net: 96200 },
-  { week: "W10", net: 91800 },
-  { week: "W11", net: 142700 },
-  { week: "W12", net: 184320 },
-];
+const WEEKS = 12;
 
-const PREVIEW_VECTORS = [
-  { id: "v1", title: "Perp funding spread — SOL/BTC cross-venue", category: "arbitrage", stage: "scaling", probability: 82, monthly_upside: 23800, verdict: "go" },
-  { id: "v2", title: "Commercial HVAC fleet owners — emergency-response leads", category: "lead_gen", stage: "execution", probability: 74, monthly_upside: 41500, verdict: "go" },
-  { id: "v3", title: "SEC Form D ingest → pre-seed outbound triggers", category: "api_exploitation", stage: "analysis", probability: 71, monthly_upside: 18600, verdict: "go" },
-  { id: "v4", title: "Lien-waiver SaaS for mid-size general contractors", category: "micro_saas", stage: "analysis", probability: 61, monthly_upside: 29000, verdict: "no_go" },
-  { id: "v5", title: "Regional trucking spot-rate arbitrage", category: "arbitrage", stage: "discovery", probability: 55, monthly_upside: 12400, verdict: "no_go" },
-];
-
-const STATS = [
-  { label: "Capital Deployed", value: money(96500), sub: "Across 4 live deployments" },
-  { label: "Expected Value / Mo", value: money(102300), sub: "Probability-weighted" },
-  { label: "Active Vectors", value: "07", sub: "2 awaiting gate" },
-  { label: "Gate Pass Rate", value: pct(42), sub: "Threshold 70%" },
-];
+function buildFlow(entries) {
+  const now = Date.now();
+  const day = 86400000;
+  const buckets = Array.from({ length: WEEKS }, (_, i) => ({
+    week: `W${String(i + 1).padStart(2, "0")}`,
+    start: now - (WEEKS - 1 - i) * 7 * day,
+    net: 0,
+  }));
+  entries.forEach((e) => {
+    const t = new Date(e.occurred || e.created_date).getTime();
+    if (Number.isNaN(t)) return;
+    const idx = Math.floor((t - buckets[0].start) / (7 * day));
+    if (idx < 0 || idx >= WEEKS) return;
+    const sign = e.kind === "revenue_in" ? 1 : -1;
+    buckets[idx].net += sign * (Number(e.amount) || 0);
+  });
+  return buckets.map(({ week, net }) => ({ week, net }));
+}
 
 export default function CommandCenter() {
+  const { data: vectors = [], isLoading: loadingVectors } = useQuery({
+    queryKey: ["vectors", "all"],
+    queryFn: async () => (await base44.entities.WealthVector.filter({}, { sort: "-created_date", limit: 120 })).items,
+  });
+
+  const { data: deployments = [] } = useQuery({
+    queryKey: ["deployments-all"],
+    queryFn: async () => (await base44.entities.Deployment.filter({}, { limit: 200 })).items,
+  });
+
+  const { data: entries = [] } = useQuery({
+    queryKey: ["ledger-all"],
+    queryFn: async () => (await base44.entities.LedgerEntry.filter({}, { sort: "-created_date", limit: 300 })).items,
+  });
+
+  const evOf = (v) =>
+    ((Number(v.monthly_upside) || 0) - (Number(v.monthly_cost) || 0)) * ((Number(v.probability) || 0) / 100);
+
+  const revenue = entries.filter((e) => e.kind === "revenue_in").reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const losses = entries.filter((e) => e.kind !== "revenue_in").reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const net = revenue - losses;
+  const live = deployments.filter((d) => d.status === "live");
+  const capital = deployments.filter((d) => d.status !== "killed").reduce((s, d) => s + (Number(d.capital_deployed) || 0), 0);
+  const booked = vectors.filter((v) => v.verdict !== "pending");
+  const gated = vectors.filter((v) => v.verdict === "go");
+  const noGo = vectors.filter((v) => v.verdict === "no_go");
+  const passRate = booked.length ? (gated.length / booked.length) * 100 : 0;
+  const evTotal = gated.reduce((s, v) => s + evOf(v), 0);
+  const flow = buildFlow(entries);
+  const queue = [...vectors].sort((a, b) => evOf(b) - evOf(a)).slice(0, 5);
+  const sharpest = [...gated].sort((a, b) => evOf(b) - evOf(a))[0];
+  const empty = !loadingVectors && vectors.length === 0;
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 reveal">
+      <div className="reveal flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
             <span className="label-xs">Sovereign Command Center</span>
-            <span className="border border-primary/35 px-1.5 py-[2px] font-mono text-[8px] uppercase tracking-[0.18em] text-primary">
-              Preview data
+            <span className="flex items-center gap-1.5 border border-primary/35 px-1.5 py-[2px] font-mono text-[8px] uppercase tracking-[0.18em] text-primary">
+              <span className="h-1 w-1 animate-pulse rounded-full bg-primary" /> live
             </span>
           </div>
-          <h1 className="display-xl mt-4 text-[44px] sm:text-[62px]">
+          <h1 className="display-xl mt-4 text-[42px] sm:text-[62px]">
             Net profit,
             <span className="text-muted-foreground"> or nothing.</span>
           </h1>
         </div>
         <div className="text-right">
-          <div className="label-xs">Cycle 30D</div>
+          <div className="label-xs">Rolling book</div>
           <div className="num mt-2 text-[11px] text-muted-foreground">SEARCH → EXECUTE → SCALE</div>
         </div>
       </div>
@@ -61,80 +86,111 @@ export default function CommandCenter() {
       <div className="panel grain relative overflow-hidden reveal" style={{ animationDelay: "60ms" }}>
         <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr_1fr]">
           <div className="border-b border-border/60 px-6 py-7 lg:border-b-0 lg:border-r">
-            <span className="label-xs">Net Profit · 30D</span>
-            <div className="display-xl mt-4 text-[58px] sm:text-[72px] text-signal">{money(184320)}</div>
-            <div className="mt-3 flex items-center gap-2 font-mono text-[11px]">
+            <span className="label-xs">Net Profit · Booked</span>
+            <div className={`display-xl mt-4 text-[54px] sm:text-[70px] ${net >= 0 ? "text-signal" : "text-destructive"}`}>
+              {money(net)}
+            </div>
+            <div className="mt-3 flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
               <ArrowUpRight className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
-              <span className="text-primary">+18.4%</span>
-              <span className="text-muted-foreground">vs prior cycle</span>
+              {money(revenue)} in · {money(losses)} out
             </div>
           </div>
           <div className="grid grid-cols-2 divide-x divide-border/60 border-b border-border/60 lg:border-b-0 lg:border-r">
-            {STATS.slice(0, 2).map((s) => (
-              <Stat key={s.label} {...s} />
-            ))}
+            <Stat label="Capital Committed" value={money(capital, { compact: true })} sub={`${live.length} live assets`} />
+            <Stat label="Expected Value / Mo" value={money(evTotal, { compact: true })} sub={`${gated.length} cleared vectors`} />
           </div>
           <div className="grid grid-cols-2 divide-x divide-border/60">
-            {STATS.slice(2).map((s) => (
-              <Stat key={s.label} {...s} />
-            ))}
+            <Stat label="Vectors" value={String(vectors.length).padStart(2, "0")} sub={`${booked.length - gated.length} killed / ungated`} />
+            <Stat label="Gate Pass Rate" value={pct(passRate)} sub="Threshold 70%" />
           </div>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr]">
-        <CapitalFlow data={PREVIEW_FLOW} />
+      {empty ? (
+        <div className="panel grain relative px-6 py-16 text-center">
+          <div className="display-xl text-[28px]">No vectors on file.</div>
+          <p className="mx-auto mt-3 max-w-md text-[13px] leading-relaxed text-muted-foreground">
+            The engine has nothing to optimize. Run an asymmetry sweep or log a vector, then force it through the gate.
+          </p>
+          <Link
+            to="/vectors"
+            className="mt-6 inline-flex items-center gap-2 border border-primary/40 bg-primary/10 px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary/20"
+          >
+            Open vector registry <ArrowUpRight className="h-3 w-3" />
+          </Link>
+        </div>
+      ) : (
+        <>
+          <div className="grid gap-6 lg:grid-cols-[1.55fr_1fr]">
+            <CapitalFlow data={flow} />
 
-        <div className="panel grain relative overflow-hidden">
-          <header className="flex items-center justify-between border-b border-border/60 px-5 py-3.5">
-            <span className="label-xs">Sharpest Asymmetry</span>
-            <Flame className="h-3.5 w-3.5 text-primary" strokeWidth={1.6} />
-          </header>
-          <div className="px-5 py-5">
-            <div className="display-xl text-[26px] leading-tight">Perp funding spread</div>
-            <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
-              Eight-hour funding divergence of 0.041% persists across three venues. Capacity is
-              rate-limited, not capital-limited — the throttle is execution latency, not bankroll.
-            </p>
-            <dl className="mt-5 grid grid-cols-3 divide-x divide-border/60 border-y border-border/60">
-              {[
-                ["P(win)", "82%"],
-                ["EV / MO", "$23.8K"],
-                ["Max DD", "6.2%"],
-              ].map(([k, v]) => (
-                <div key={k} className="px-3 py-3 first:pl-0">
-                  <dt className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-muted-foreground">{k}</dt>
-                  <dd className="num mt-1.5 text-[13px]">{v}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="panel grain relative overflow-hidden">
+              <header className="flex items-center justify-between border-b border-border/60 px-5 py-3.5">
+                <span className="label-xs">Sharpest Asymmetry</span>
+                <Flame className="h-3.5 w-3.5 text-primary" strokeWidth={1.6} />
+              </header>
+              <div className="px-5 py-5">
+                {sharpest ? (
+                  <>
+                    <div className="display-xl text-[26px] leading-tight">{sharpest.title}</div>
+                    <p className="mt-2.5 line-clamp-4 text-[13px] leading-relaxed text-muted-foreground">
+                      {sharpest.pressure_point || sharpest.thesis || "No pressure point recorded."}
+                    </p>
+                    <dl className="mt-5 grid grid-cols-3 divide-x divide-border/60 border-y border-border/60">
+                      {[
+                        ["P(win)", pct(sharpest.probability)],
+                        ["EV / MO", money(evOf(sharpest), { compact: true })],
+                        ["Capital", money(sharpest.capital_required, { compact: true })],
+                      ].map(([k, v]) => (
+                        <div key={k} className="px-3 py-3 first:pl-0">
+                          <dt className="font-mono text-[8.5px] uppercase tracking-[0.16em] text-muted-foreground">{k}</dt>
+                          <dd className="num mt-1.5 text-[13px]">{v}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <Link
+                      to={`/vectors/${sharpest.id}`}
+                      className="mt-5 inline-flex items-center gap-1.5 border border-primary/40 bg-primary/10 px-3 py-2 font-mono text-[9.5px] uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary/20"
+                    >
+                      Open dossier <ArrowUpRight className="h-3 w-3" strokeWidth={2} />
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <div className="display-xl text-[26px] leading-tight">Nothing cleared.</div>
+                    <p className="mt-2.5 text-[13px] leading-relaxed text-muted-foreground">
+                      Every vector is still ungated or killed. Run the quantitative gate before committing a dollar.
+                    </p>
+                    <Link to="/vectors" className="mt-5 inline-block font-mono text-[9.5px] uppercase tracking-[0.18em] text-primary">
+                      Go to registry →
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <VectorQueue vectors={queue} />
+
+          <div className="panel grain relative flex flex-col gap-3 border-destructive/25 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <ShieldAlert className="mt-[1px] h-4 w-4 shrink-0 text-destructive" strokeWidth={1.6} />
+              <p className="text-[12.5px] leading-relaxed text-muted-foreground">
+                <span className="text-foreground">Kill list:</span>{" "}
+                {noGo.length === 0
+                  ? "nothing has been discarded yet. Expect a high kill rate, low kill rate is a discipline problem."
+                  : `${noGo.length} vector${noGo.length === 1 ? "" : "s"} failed the 70% gate. No capital has been released to them.`}
+              </p>
+            </div>
             <Link
-              to="/vectors"
-              className="mt-5 inline-flex items-center gap-1.5 border border-primary/40 bg-primary/10 px-3 py-2 font-mono text-[9.5px] uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary/20"
+              to="/ledger"
+              className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground hover:text-primary"
             >
-              Open dossier <ArrowUpRight className="h-3 w-3" strokeWidth={2} />
+              Ledger →
             </Link>
           </div>
-        </div>
-      </div>
-
-      <VectorQueue vectors={PREVIEW_VECTORS} />
-
-      <div className="panel grain relative flex flex-col gap-3 border-destructive/25 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <ShieldAlert className="mt-[1px] h-4 w-4 shrink-0 text-destructive" strokeWidth={1.6} />
-          <p className="text-[12.5px] leading-relaxed text-muted-foreground">
-            <span className="text-foreground">Kill list:</span> two vectors fell under the 70% gate this cycle.
-            Capital has been recalled from trucking spot-rate and the lien-waiver build is halted at analysis.
-          </p>
-        </div>
-        <Link
-          to="/ledger"
-          className="whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground hover:text-primary"
-        >
-          Recall report →
-        </Link>
-      </div>
+        </>
+      )}
     </div>
   );
 }

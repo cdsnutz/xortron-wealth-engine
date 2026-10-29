@@ -44,7 +44,9 @@ export default function VectorQueue({ vectors = [] }) {
               </div>
               <span className="num text-[11px]">{pct(v.probability)}</span>
             </div>
-            <div className="num text-[12px] text-foreground/90">{money(v.monthly_upside, { compact: true })}</div>
+            <div className="num text-[12px] text-foreground/90">
+              {money(((Number(v.monthly_upside) || 0) - (Number(v.monthly_cost) || 0)) * ((Number(v.probability) || 0) / 100), { compact: true })}
+            </div>
             <VerdictTag verdict={v.verdict} />
           </div>
         ))}
