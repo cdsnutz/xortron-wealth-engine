@@ -1,0 +1,14 @@
+{
+  "name": "xortron-signer",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Allowlisted Binance signer for the Xortron Wealth Engine",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
