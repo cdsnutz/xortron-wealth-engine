@@ -1,0 +1,47 @@
+{
+  "name": "Morning Asymmetry Sweep",
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 6 * * *",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Every morning at 6:00 AM Eastern, sweeps the markets for new asymmetries and logs any fresh candidates into the vector registry.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "morning_asymmetry_sweep",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "sweep_markets": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "runMorningSweep",
+            "args": {
+              "budget": 5000
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Sweep for asymmetries",
+            "description": "Discovery run, logs fresh vectors"
+          }
+        }
+      }
+    ]
+  }
+}
