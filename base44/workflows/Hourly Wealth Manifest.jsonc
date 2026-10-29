@@ -1,0 +1,45 @@
+{
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "hourly_wealth_manifest",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "push_manifest": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "pushWealthManifest",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Push P&L manifest",
+            "description": "One JSON row per vector"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 * * * *",
+      "one_time_date": null,
+      "timezone": "America/New_York",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "description": "Pushes a P&L JSON snapshot for every vector into the wealth manifest every hour on the hour, so the Command Center reads live earnings.",
+  "name": "Hourly Wealth Manifest"
+}

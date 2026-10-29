@@ -1,0 +1,82 @@
+{
+  "name": "WealthManifest",
+  "type": "object",
+  "properties": {
+    "vector_id": {
+      "type": "string"
+    },
+    "vector": {
+      "type": "string",
+      "description": "Vector title this manifest row reports on"
+    },
+    "profit": {
+      "type": "number",
+      "description": "Lifetime net profit booked against the vector"
+    },
+    "hourly_profit": {
+      "type": "number",
+      "description": "Net booked in the last hour"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "Discovery",
+        "Executing",
+        "Scaling",
+        "Killed"
+      ],
+      "default": "Discovery"
+    },
+    "snapshot": {
+      "type": "string",
+      "description": "JSON payload pushed by the engine: { vector, profit, status }"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "vector",
+    "profit",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

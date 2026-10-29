@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import Stat from "@/components/ui-kit/Stat";
 import VectorQueue from "@/components/command/VectorQueue";
 import CapitalFlow from "@/components/command/CapitalFlow";
+import WealthDashboard from "@/components/command/WealthDashboard";
 import { money, pct } from "@/lib/format";
 
 const WEEKS = 12;
@@ -171,6 +172,8 @@ export default function CommandCenter() {
           </div>
 
           <VectorQueue vectors={queue} />
+
+          <WealthDashboard />
 
           <div className="panel grain relative flex flex-col gap-3 border-destructive/25 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
