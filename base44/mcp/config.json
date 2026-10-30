@@ -1,5 +1,5 @@
 {
-  "auth": "oauth",
+  "auth": "none",
   "tools": {
     "functions": [
       {
@@ -42,7 +42,8 @@
           "read_only_hint": true,
           "destructive_hint": false,
           "idempotent_hint": true
-        }
+        },
+        "disabled": true
       },
       {
         "name": "discover_vectors",
@@ -67,7 +68,8 @@
           "read_only_hint": true,
           "destructive_hint": false,
           "idempotent_hint": false
-        }
+        },
+        "disabled": true
       },
       {
         "name": "run_asymmetry_sweep",
@@ -91,7 +93,8 @@
           "read_only_hint": false,
           "destructive_hint": false,
           "idempotent_hint": true
-        }
+        },
+        "disabled": true
       },
       {
         "name": "push_manifest",
@@ -106,7 +109,8 @@
           "read_only_hint": false,
           "destructive_hint": false,
           "idempotent_hint": true
-        }
+        },
+        "disabled": true
       }
     ]
   }
