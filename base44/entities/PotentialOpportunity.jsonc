@@ -1,0 +1,151 @@
+{
+  "name": "PotentialOpportunity",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Name of the validated market gap"
+    },
+    "pain_summary": {
+      "type": "string",
+      "description": "What users are actually complaining about"
+    },
+    "source_channel": {
+      "type": "string",
+      "enum": [
+        "reddit",
+        "google_play",
+        "app_store",
+        "mixed"
+      ],
+      "default": "reddit"
+    },
+    "source_actor": {
+      "type": "string",
+      "description": "Apify actor that produced the raw signals"
+    },
+    "verbatim_quote": {
+      "type": "string",
+      "description": "Raw pain signal the gap was mined from"
+    },
+    "intent_keyword": {
+      "type": "string",
+      "description": "Intent phrase that triggered extraction"
+    },
+    "mention_count": {
+      "type": "number",
+      "description": "Frequency of complaint inside the sweep"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Supporting verbatim signals"
+    },
+    "user_base_estimate": {
+      "type": "number",
+      "description": "Estimated addressable users"
+    },
+    "confidence": {
+      "type": "number",
+      "description": "Gap validation confidence, 0-100"
+    },
+    "gap_validated": {
+      "type": "boolean",
+      "default": false
+    },
+    "validation_note": {
+      "type": "string",
+      "description": "Engine's read on why the gap is or is not real"
+    },
+    "patent_block": {
+      "type": "boolean",
+      "default": false
+    },
+    "patent_match": {
+      "type": "string",
+      "description": "Vault patent record the gap collides with"
+    },
+    "monthly_upside": {
+      "type": "number"
+    },
+    "monthly_cost": {
+      "type": "number"
+    },
+    "probability": {
+      "type": "number",
+      "description": "Probability of success, 0-100"
+    },
+    "ev_score": {
+      "type": "number",
+      "description": "Net expected value per month"
+    },
+    "verdict": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "go",
+        "no_go"
+      ],
+      "default": "pending"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending_mvp",
+        "patent_blocked",
+        "rejected",
+        "approved",
+        "killed"
+      ],
+      "default": "pending_mvp"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "title",
+    "pain_summary"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

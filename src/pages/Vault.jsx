@@ -3,6 +3,7 @@ import { ShieldCheck, Trash2 } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import PageHeader from "@/components/ui-kit/PageHeader";
 import VaultForm from "@/components/vault/VaultForm";
+import PatentRegistry from "@/components/vault/PatentRegistry";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
@@ -94,6 +95,8 @@ export default function Vault() {
           </div>
         ))}
       </div>
+
+      <PatentRegistry />
     </div>
   );
 }

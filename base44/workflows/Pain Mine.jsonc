@@ -1,0 +1,45 @@
+{
+  "description": "Daily recurring sweep of Reddit, Google Play and the Apple App Store for pain-intent signals, validated into the Pending MVP Queue after a patent cross-reference.",
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "pain_mine",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "mine_pain": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "minePainSignals",
+            "args": {}
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Mine pain signals",
+            "description": "Apify sweep \u2192 gap validation \u2192 patent block \u2192 queue"
+          }
+        }
+      }
+    ]
+  },
+  "trigger": {
+    "condition": null,
+    "config": {
+      "trigger_type": "scheduled",
+      "events": [],
+      "schedule_mode": "recurring",
+      "cron_expression": "0 5 * * *",
+      "one_time_date": null,
+      "timezone": "UTC",
+      "interval_value": null,
+      "interval_unit": null,
+      "interval_anchor": null,
+      "ends_type": "never",
+      "ends_on_date": null,
+      "ends_after_count": null
+    }
+  },
+  "name": "Pain Mine"
+}

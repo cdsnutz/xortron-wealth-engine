@@ -6,6 +6,7 @@ import Stat from "@/components/ui-kit/Stat";
 import VectorQueue from "@/components/command/VectorQueue";
 import CapitalFlow from "@/components/command/CapitalFlow";
 import WealthDashboard from "@/components/command/WealthDashboard";
+import PendingMvpQueue from "@/components/command/PendingMvpQueue";
 import { money, pct } from "@/lib/format";
 
 const WEEKS = 12;
@@ -172,6 +173,8 @@ export default function CommandCenter() {
           </div>
 
           <VectorQueue vectors={queue} />
+
+          <PendingMvpQueue />
 
           <WealthDashboard />
 

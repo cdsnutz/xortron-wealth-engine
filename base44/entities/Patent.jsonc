@@ -1,0 +1,83 @@
+{
+  "name": "Patent",
+  "type": "object",
+  "properties": {
+    "patent_number": {
+      "type": "string",
+      "description": "Grant or application number, e.g. US11234567B2"
+    },
+    "title": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Assignee or holder"
+    },
+    "claims_summary": {
+      "type": "string",
+      "description": "What the claims cover, in plain language"
+    },
+    "keywords": {
+      "type": "string",
+      "description": "Comma separated collision keywords used by the Pain Mine engine"
+    },
+    "jurisdiction": {
+      "type": "string",
+      "default": "US"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "pending",
+        "expired"
+      ],
+      "default": "active"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "patent_number",
+    "title"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
