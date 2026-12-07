@@ -1,62 +1,123 @@
-# Base44 Project
+# Xortron Wealth Engine
 
-Use this repository to run and edit the app locally, then publish changes back through Base44.
+## What this repository is
 
-Any change pushed to the repo will also be reflected in the Base44 Builder.
+This repository holds the source for **Xortron Wealth Engine**. The statements below are
+taken from the files in this tree; nothing here is inferred from the repository name.
 
-## Prerequisites
+## Stack and layout
 
-1. Clone the repository using the project's Git URL.
-2. Navigate to the project directory.
-3. Install dependencies: `npm install`.
-4. Install the Base44 CLI: `npm install -g base44@latest`.
-5. Install [Deno](https://docs.deno.com/runtime/getting_started/installation/) — the local Base44 backend runs on it.
+Detected stack: **node**. Tracked files: **145**.
 
-Run `base44 --help` (or see the [CLI reference](https://docs.base44.com/developers/references/cli/commands/introduction)) for the full command surface.
+| Path | Role |
+| --- | --- |
+| `.gitignore` | support |
+| `.npmrc` | support |
+| `AGENTS.md` | agent contract |
+| `CLAUDE.md` | documentation |
+| `README.md` | documentation |
+| `base44/config.jsonc` | support |
+| `base44/entities/Deployment.jsonc` | support |
+| `base44/entities/LedgerEntry.jsonc` | support |
+| `base44/entities/Patent.jsonc` | support |
+| `base44/entities/PotentialOpportunity.jsonc` | support |
+| `base44/entities/User.jsonc` | support |
+| `base44/entities/VaultEntry.jsonc` | support |
+| `base44/entities/WealthManifest.jsonc` | support |
+| `base44/entities/WealthVector.jsonc` | support |
+| `base44/functions/analyzeWealthVector/entry.ts` | support |
+| `base44/functions/binanceBridge/entry.ts` | support |
+| `base44/functions/discoverAsymmetry/entry.ts` | support |
+| `base44/functions/minePainSignals/entry.ts` | support |
+| `base44/functions/pushWealthManifest/entry.ts` | support |
+| `base44/functions/runMorningSweep/entry.ts` | support |
+| `base44/mcp/config.json` | support |
+| `base44/shared/vectorScore.ts` | support |
+| `base44/workflows/Hourly Wealth Manifest.jsonc` | support |
+| `base44/workflows/Morning Asymmetry Sweep.jsonc` | support |
+| `base44/workflows/Pain Mine.jsonc` | support |
+| `components.json` | support |
+| `eslint.config.js` | source module |
+| `index.html` | support |
+| `jsconfig.json` | support |
+| `package-lock.json` | support |
+| `package.json` | manifest |
+| `postcss.config.js` | source module |
+| `railway/signer/README.md` | documentation |
+| `railway/signer/package.json` | support |
+| `railway/signer/server.js` | support |
+| `src/App.jsx` | support |
+| `src/api/base44Client.js` | support |
+| `src/components/AuthLayout.jsx` | support |
+| `src/components/GoogleIcon.jsx` | support |
+| `src/components/MfaFlow.jsx` | support |
+| `src/components/MfaManage.jsx` | support |
+| `src/components/MfaMethodSetup.jsx` | support |
+| `src/components/MfaParts.jsx` | support |
+| `src/components/ProtectedRoute.jsx` | support |
+| `src/components/ScrollToTop.jsx` | support |
 
-## Run Locally
+## Modules
 
-Three commands, from the project root:
+`package.json` declares **65** runtime dependencies and scripts: `dev`, `build`, `lint`, `lint:fix`, `typecheck`, `preview`.
+
+Runtime dependencies: `@base44/sdk`, `@base44/vite-plugin`, `@hello-pangea/dnd`, `@hookform/resolvers`, `@radix-ui/react-accordion`, `@radix-ui/react-alert-dialog`, `@radix-ui/react-aspect-ratio`, `@radix-ui/react-avatar`, `@radix-ui/react-checkbox`, `@radix-ui/react-collapsible`, `@radix-ui/react-context-menu`, `@radix-ui/react-dialog`, `@radix-ui/react-dropdown-menu`, `@radix-ui/react-hover-card`, `@radix-ui/react-label`, `@radix-ui/react-menubar`, `@radix-ui/react-navigation-menu`, `@radix-ui/react-popover`, `@radix-ui/react-progress`, `@radix-ui/react-radio-group`, `@radix-ui/react-scroll-area`, `@radix-ui/react-select`, `@radix-ui/react-separator`, `@radix-ui/react-slider`, `@radix-ui/react-slot`, `@radix-ui/react-switch`, `@radix-ui/react-tabs`, `@radix-ui/react-toast`, `@radix-ui/react-toggle`, `@radix-ui/react-toggle-group`.
+
+Source files: **119** JavaScript/TypeScript files.
+
+| Source |
+| --- |
+| `base44/functions/analyzeWealthVector/entry.ts` |
+| `base44/functions/binanceBridge/entry.ts` |
+| `base44/functions/discoverAsymmetry/entry.ts` |
+| `base44/functions/minePainSignals/entry.ts` |
+| `base44/functions/pushWealthManifest/entry.ts` |
+| `base44/functions/runMorningSweep/entry.ts` |
+| `base44/shared/vectorScore.ts` |
+| `eslint.config.js` |
+| `postcss.config.js` |
+| `railway/signer/server.js` |
+| `src/App.jsx` |
+| `src/api/base44Client.js` |
+| `src/components/AuthLayout.jsx` |
+| `src/components/GoogleIcon.jsx` |
+| `src/components/MfaFlow.jsx` |
+| `src/components/MfaManage.jsx` |
+| `src/components/MfaMethodSetup.jsx` |
+| `src/components/MfaParts.jsx` |
+| `src/components/ProtectedRoute.jsx` |
+| `src/components/ScrollToTop.jsx` |
+| `src/components/Shell.jsx` |
+| `src/components/UserNotRegisteredError.jsx` |
+| `src/components/command/CapitalFlow.jsx` |
+| `src/components/command/PendingMvpQueue.jsx` |
+| `src/components/command/VectorQueue.jsx` |
+
+## Run and verify
 
 ```bash
-base44 login   # one-time per machine
-base44 link    # one-time per clone
-base44 dev     # local backend + frontend together
+git clone https://github.com/cdsnutz/xortron-wealth-engine.git
+cd xortron-wealth-engine
+npm install
+npm test
 ```
 
-Open the frontend URL that `base44 dev` prints (typically `http://localhost:5173`).
+Full deployment instructions are in `DEPLOYMENT.md`.
 
-Notes:
+## What is NOT implemented
 
-- **Every fresh clone needs `base44 link`.** It writes `base44/.app.jsonc` (the app-id pointer), which is deliberately gitignored. Your app id is in the Builder URL (`app.base44.com/apps/<id>/...`); `base44 link --help` shows the non-interactive flags.
-- **`base44 dev` runs the frontend for you** (via `site.serveCommand` in this repo's `base44/config.jsonc`) — never run `npm run dev` yourself: alone it serves a UI with no backend behind it (`[base44] Proxy not enabled`, every `/api` call fails), and alongside `base44 dev` the second Vite silently takes the next port and you end up looking at the wrong one.
-- **The app must be published at least once for the UI to load under `base44 dev`.** The frontend boots by fetching app settings from the hosted app; before the first publish that fails and every page redirects to login. The local API works regardless.
-- Entities, functions, and auth run locally — entity data is **in-memory only**, wiped when `base44 dev` restarts. Everything else (Core integrations, OAuth login) is forwarded to your deployed app. Full breakdown: [Local development overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview).
+Verified absent from this tree: no container build (`Dockerfile`) is present; no CI pipeline is configured; no SQL schema is committed; no automated tests are committed.
+This repository implements the seed's declared scope and nothing beyond it. Any
+capability named in the blueprint but not present as a file here is not built, and
+this README does not claim it.
 
-## Frontend Only, Hosted Backend
+## Provenance
 
-To work on just the frontend against your app's live hosted backend:
+- Repository: `cdsnutz/xortron-wealth-engine`
+- Generated: 2026-12-07 from a clone of this repository
 
-```bash
-base44 dev --remote
-```
+## Documentation
 
-⚠️ In this mode writes go to your app's **production data** — plain `base44 dev` keeps everything local.
-
-## Publish Your Changes
-
-After pushing your changes to git, open the Base44 dashboard and publish the app:
-
-```bash
-base44 dashboard open
-```
-
-This repo syncs to Base44 through git, so publish from the dashboard rather than `base44 deploy` — a CLI deploy ships your local tree directly, bypassing the sync, and the deployed state silently diverges from the repo.
-
-## Docs & Support
-
-GitHub integration: [https://docs.base44.com/developers/app-code/local-development/github](https://docs.base44.com/developers/app-code/local-development/github)
-
-Local development: [https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview](https://docs.base44.com/developers/backend/overview/local-dev/local-development-overview)
-
-Support: [https://app.base44.com/support](https://app.base44.com/support)
+- `DEPLOYMENT.md` — clean-machine install, run and verification
+- `AGENTS.md` — module map, invariants and the test command for automated contributors
+- `dossier/` — business dossier where one is present in this tree
