@@ -1,0 +1,54 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "XORTRON Agent Integration",
+    "version": "1.0.0",
+    "description": "Direct interface to the XORTRON cognitive engine for lead generation and strategic execution."
+  },
+  "servers": [
+    {
+      "url": "https://app.base44.com/api/agents/6a9ebb78c008cc5498ba8c8f"
+    }
+  ],
+  "paths": {
+    "/conversations/{conversation_id}/messages": {
+      "post": {
+        "summary": "Send Directive to XORTRON",
+        "operationId": "pushDirective",
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "message": { "type": "string", "description": "The directive or prompt for the agent" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Directive received and processed",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          },
+          "404": { "description": "Conversation not found" },
+          "403": { "description": "Unauthorized (Check API Key)" }
+        }
+      }
+    }
+  }
+}
